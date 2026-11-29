@@ -752,7 +752,8 @@ function BasketSheet({ returnFocusRef, lines, cart, notes, estimate, status, pay
         <>
           <div className="mb-4">
             <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-muted">Email receipt (optional)</label>
-            <input type="email" value={emailReceipt} onChange={(e) => onEmail(e.target.value)} placeholder="you@email.com" className="w-full rounded-theme border border-line bg-bg px-3 py-2 text-sm" />
+            <input type="email" value={emailReceipt} onChange={(e) => onEmail(e.target.value)} placeholder="you@email.com" aria-describedby="receipt-privacy" className="w-full rounded-theme border border-line bg-bg px-3 py-2 text-sm" />
+            <p id="receipt-privacy" className="mt-1 text-xs text-muted">Used once to send this receipt, then not kept. Your order is saved for the restaurant. <a href="/privacy#guests" target="_blank" rel="noopener" className="underline">Privacy notice</a></p>
           </div>
           <label className="mb-4 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={weeklySpecials} onChange={(e) => onWeekly(e.target.checked)} className="size-4 accent-accent" />
