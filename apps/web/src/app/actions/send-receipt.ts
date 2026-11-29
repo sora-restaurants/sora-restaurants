@@ -11,7 +11,6 @@ export async function sendReceiptAction(input: {
   statusToken: string;
   tipPercent: number;
   splitWays: number;
-  weeklySpecials: boolean;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const to = String(input.to ?? "").trim();
   if (to.length > 200 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)) return { ok: false, error: "invalid" };
@@ -35,7 +34,7 @@ export async function sendReceiptAction(input: {
   const grand = order.totalCents + tip;
   const each = splitWays > 1 ? Math.round(grand / splitWays) : grand;
   const rows = (order.items ?? []).map((l) => `<tr><td style="padding:8px 0;border-bottom:1px solid #eee">${l.quantity}× ${esc(l.name)}</td></tr>`).join("");
-  const input2 = { publicRef: esc(order.publicRef), totalCents: order.totalCents, tipPercent, splitWays, weeklySpecials: Boolean(input.weeklySpecials) };
+  const input2 = { publicRef: esc(order.publicRef), totalCents: order.totalCents, tipPercent, splitWays };
 
   const html = `
     <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#111">
@@ -50,7 +49,6 @@ export async function sendReceiptAction(input: {
         ${input2.splitWays > 1 ? `<p style="margin:8px 0 0;color:#666;font-size:13px">Split ${input2.splitWays} ways · about R ${(each / 100).toFixed(2)} each</p>` : ""}
       </div>
       <p style="margin:24px 0 0;color:#666;font-size:13px">Thank you for ordering at Sora.</p>
-      ${input2.weeklySpecials ? `<p style="margin:8px 0 0;color:#666;font-size:13px">You’ll also get our weekly specials.</p>` : ""}
     </div>`;
 
   const res = await fetch("https://api.resend.com/emails", {
