@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freshDb } from "../../../../supabase/tests/db.ts";
-import { BUNNY_CHOW } from "../../../../supabase/tests/fixtures.ts";
+import { DEMO, PRIMAVERA } from "../../../../supabase/tests/fixtures.ts";
 import { receiptEmailHtml } from "./receipt-email.ts";
 import { submitOrder } from "./submit-order.ts";
 import { testDeps } from "./test-deps.ts";
@@ -23,11 +23,12 @@ describe("receipt email", () => {
 
   it("the send action's restaurant and table lookup matches the schema", async () => {
     const db = await freshDb();
-    const res = await submitOrder({ qrToken: "demo-table-4-token", idempotencyKey: "k-email-0001", items: [{ menuItemId: BUNNY_CHOW, quantity: 1 }] }, testDeps(db));
+    const res = await submitOrder({ qrToken: "demo-table-4-token", idempotencyKey: "k-email-0001", items: [{ menuItemId: PRIMAVERA, quantity: 1 }] }, testDeps(db));
     if (!res.ok) throw new Error("order failed");
     const { rows } = await db.query<{ restaurant: string; table: string }>(
       `select r.name as restaurant, t.label as "table", o.vat_cents as "vatCents"
        from orders o join restaurants r on r.id = o.restaurant_id join tables t on t.id = o.table_id where o.status_token = $1`, [res.statusToken]);
-    expect(rows[0]).toMatchObject({ restaurant: "Demo Bistro", table: "Table 4" });
+    const name = (await db.query<{ name: string }>(`select name from restaurants where id = $1`, [DEMO])).rows[0].name;
+    expect(rows[0]).toMatchObject({ restaurant: name, table: "Table 4" });
   });
 });
