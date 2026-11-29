@@ -32,14 +32,14 @@ const EMAIL_ERRORS: Record<string, string> = {
   not_configured: "Email receipts aren't switched on here yet. Use Save or WhatsApp.",
 };
 
-export function Receipt({ receipt: r, restaurant, table, statusToken, email = "", weeklySpecials = false }: { receipt: ReceiptData; restaurant: string; table: string; statusToken?: string; email?: string; weeklySpecials?: boolean }) {
+export function Receipt({ receipt: r, restaurant, table, statusToken, email = "" }: { receipt: ReceiptData; restaurant: string; table: string; statusToken?: string; email?: string }) {
   const [to, setTo] = useState(email);
   const [mail, setMail] = useState<{ kind: "idle" | "sending" | "sent" } | { kind: "error"; message: string }>({ kind: "idle" });
   async function sendEmail(e: React.FormEvent) {
     e.preventDefault();
     if (!statusToken || mail.kind === "sending") return;
     setMail({ kind: "sending" });
-    const res = await sendReceiptAction({ to, statusToken, splitWays: r.splitWays, weeklySpecials }).catch(() => ({ ok: false as const, error: "network" }));
+    const res = await sendReceiptAction({ to, statusToken, splitWays: r.splitWays }).catch(() => ({ ok: false as const, error: "network" }));
     setMail(res.ok ? { kind: "sent" } : { kind: "error", message: EMAIL_ERRORS[res.error] ?? "We couldn't send the email. Please try again, or use Save or WhatsApp." });
   }
   return (
@@ -77,6 +77,7 @@ export function Receipt({ receipt: r, restaurant, table, statusToken, email = ""
           </button>
         </form>
       ) : null}
+      {statusToken ? <p className="mt-1 text-xs text-muted print:hidden">Used once to send this receipt, then not kept. <a href="/privacy#guests" target="_blank" rel="noopener" className="underline">Privacy notice</a></p> : null}
       {mail.kind === "sent" && <p role="status" className="mt-2 text-sm">Receipt sent to {to}.</p>}
       {mail.kind === "error" && <p role="alert" className="mt-2 text-sm font-bold">{mail.message}</p>}
     </div>

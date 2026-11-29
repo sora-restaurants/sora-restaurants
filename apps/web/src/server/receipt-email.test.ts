@@ -10,7 +10,7 @@ const receipt = { publicRef: "1AE2D3", createdAt: "2026-11-29T12:32:00Z", paidAt
 
 describe("receipt email", () => {
   it("shows the restaurant, lines, tip, total, VAT and split, with names escaped", () => {
-    const html = receiptEmailHtml(receipt, "The Corner Bistro", "Table 1", false);
+    const html = receiptEmailHtml(receipt, "The Corner Bistro", "Table 1");
     expect(html).toContain("The Corner Bistro");
     expect(html).toContain("Table 1 · Order 1AE2D3");
     expect(html).toContain("Fish &lt;&amp; chips&gt;");

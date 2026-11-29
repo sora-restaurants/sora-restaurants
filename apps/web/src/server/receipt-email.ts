@@ -14,7 +14,7 @@ const row = (label: string, value: string, style = "") =>
   `<tr><td style="padding:4px 0;color:${MUTED};font-size:15px;${style}">${label}</td><td align="right" style="padding:4px 0;font-size:15px;white-space:nowrap;${style}">${value}</td></tr>`;
 
 /** The guest's receipt email: the same lines, tip, VAT and split as the receipt screen. */
-export function receiptEmailHtml(r: Receipt, restaurant: string, table: string, weeklySpecials: boolean): string {
+export function receiptEmailHtml(r: Receipt, restaurant: string, table: string): string {
   const total = r.subtotalCents + r.tipCents;
   const items = r.items.map((i) => `
     <tr>
@@ -51,7 +51,6 @@ export function receiptEmailHtml(r: Receipt, restaurant: string, table: string, 
       </td></tr>
       <tr><td style="padding:24px 32px 32px">
         <p style="margin:0;padding:12px 16px;background:#f5f5f4;border-radius:10px;font-size:14px;text-align:center">${r.paidAt ? "Paid in full. We hope to see you again soon." : "We hope to see you again soon."}</p>
-        ${weeklySpecials ? `<p style="margin:12px 0 0;font-size:13px;color:${MUTED};text-align:center">You'll also get our weekly specials.</p>` : ""}
       </td></tr>
     </table>
     <p style="margin:16px 0 0;font-size:12px;color:${MUTED}">Sent by SORA for ${esc(restaurant)}</p>

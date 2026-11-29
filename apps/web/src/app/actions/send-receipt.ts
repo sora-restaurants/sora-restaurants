@@ -10,7 +10,6 @@ export async function sendReceiptAction(input: {
   to: string;
   statusToken: string;
   splitWays: number;
-  weeklySpecials: boolean;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const to = String(input.to ?? "").trim();
   if (to.length > 200 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to)) return { ok: false, error: "invalid" };
@@ -35,7 +34,7 @@ export async function sendReceiptAction(input: {
   const receipt: Receipt = { publicRef: order.publicRef, createdAt: order.createdAt, paidAt: order.paidAt, subtotalCents: order.totalCents,
     tipCents: order.tipCents ?? 0, vatCents: place?.vatCents ?? 0, splitWays, items: order.items ?? [] };
   const restaurant = place?.restaurant ?? "Sora";
-  const html = receiptEmailHtml(receipt, restaurant, place?.table ?? "", Boolean(input.weeklySpecials));
+  const html = receiptEmailHtml(receipt, restaurant, place?.table ?? "");
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

@@ -85,7 +85,6 @@ export function Menu({ menu, theme, qrToken, preview = false }: Props) {
   const [basketOpen, setBasketOpen] = useState(false);
   const [paymentChoice, setPaymentChoice] = useState<"pay_later" | "pay_now">("pay_later");
   const [emailReceipt, setEmailReceipt] = useState("");
-  const [weeklySpecials, setWeeklySpecials] = useState(false);
   const [tipPercent, setTipPercent] = useState<0 | 10 | 15 | 20>(0);
   const [assistance, setAssistance] = useState<"idle" | "sending" | "sent">("idle");
   const [assistanceOpen, setAssistanceOpen] = useState(false);
@@ -206,7 +205,7 @@ export function Menu({ menu, theme, qrToken, preview = false }: Props) {
           <p className="text-xs font-bold uppercase tracking-[0.2em] opacity-80">{menu.restaurant} · {menu.table}</p>
           <h1 className="display mt-5 text-4xl">Paid — thank you</h1>
           <p className="mt-3 leading-relaxed opacity-80">Your bill is settled. Thanks for dining with us. To order again, scan the table QR code.</p>
-          {receipt ? <Receipt receipt={receipt} restaurant={menu.restaurant} table={menu.table} statusToken={statusToken} email={emailReceipt} weeklySpecials={weeklySpecials} /> : null}
+          {receipt ? <Receipt receipt={receipt} restaurant={menu.restaurant} table={menu.table} statusToken={statusToken} email={emailReceipt} /> : null}
         </section>
       </main>
     );
@@ -327,7 +326,7 @@ export function Menu({ menu, theme, qrToken, preview = false }: Props) {
         </div>
       )}
       <OrderDock triggerRef={basketTrigger} count={count} estimate={estimate} status={status} onOpen={() => setBasketOpen(true)} onDismiss={() => { if (status.kind === "placed" && (status.stage === "served" || status.stage === "cancelled")) { try { sessionStorage.removeItem(trackKey); } catch { /* storage blocked */ } } setStatus({ kind: "idle" }); }} onPaid={() => setStatus((s) => s.kind === "placed" ? { ...s, paid: true } : s)} />
-      {basketOpen && <BasketSheet returnFocusRef={basketTrigger} lines={lines} cart={cart} notes={notes} estimate={estimate} status={status} paymentChoice={paymentChoice} emailReceipt={emailReceipt} weeklySpecials={weeklySpecials} tipPercent={tipPercent} onPaymentChoice={setPaymentChoice} onEmail={setEmailReceipt} onWeekly={setWeeklySpecials} onTip={setTipPercent} onChange={setQuantity} onClose={closeBasket} onPlace={placeOrder} showPayNow={DEMO_PAYMENTS || qrToken === "preview"} />}
+      {basketOpen && <BasketSheet returnFocusRef={basketTrigger} lines={lines} cart={cart} notes={notes} estimate={estimate} status={status} paymentChoice={paymentChoice} emailReceipt={emailReceipt} tipPercent={tipPercent} onPaymentChoice={setPaymentChoice} onEmail={setEmailReceipt} onTip={setTipPercent} onChange={setQuantity} onClose={closeBasket} onPlace={placeOrder} showPayNow={DEMO_PAYMENTS || qrToken === "preview"} />}
     </div>
   );
 }
@@ -731,7 +730,7 @@ function OrderDock({ triggerRef, count, estimate, status, onOpen, onDismiss, onP
   return <div className="fixed inset-x-0 bottom-0 z-30 bg-linear-to-t from-bg via-bg to-transparent px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-8"><button ref={triggerRef} type="button" onClick={onOpen} aria-haspopup="dialog" className="mx-auto flex min-h-16 w-full max-w-(--t-max) items-center justify-between gap-4 rounded-theme bg-accent px-5 font-bold text-on-accent shadow-2xl active:scale-[0.99] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink"><span className="flex items-center gap-3"><span className="grid size-8 place-items-center rounded-full bg-on-accent text-sm text-accent">{count}</span>View your order</span><span className="tabular-nums">{formatCents(estimate)} <span aria-hidden="true">→</span></span></button></div>;
 }
 
-function BasketSheet({ returnFocusRef, lines, cart, notes, estimate, status, paymentChoice, emailReceipt, weeklySpecials, tipPercent, onPaymentChoice, onEmail, onWeekly, onTip, onChange, onClose, onPlace, showPayNow }: { showPayNow: boolean; returnFocusRef: React.RefObject<HTMLButtonElement | null>; lines: MenuItem[]; cart: Record<string, number>; notes: Record<string, string[][]>; estimate: number; status: Status; paymentChoice: "pay_later" | "pay_now"; emailReceipt: string; weeklySpecials: boolean; tipPercent: 0|10|15|20; onPaymentChoice: (c: "pay_later" | "pay_now") => void; onEmail: (v: string) => void; onWeekly: (v: boolean) => void; onTip: (p: 0|10|15|20) => void; onChange: (id: string, q: number) => void; onClose: () => void; onPlace: () => void }) {
+function BasketSheet({ returnFocusRef, lines, cart, notes, estimate, status, paymentChoice, emailReceipt, tipPercent, onPaymentChoice, onEmail, onTip, onChange, onClose, onPlace, showPayNow }: { showPayNow: boolean; returnFocusRef: React.RefObject<HTMLButtonElement | null>; lines: MenuItem[]; cart: Record<string, number>; notes: Record<string, string[][]>; estimate: number; status: Status; paymentChoice: "pay_later" | "pay_now"; emailReceipt: string; tipPercent: 0|10|15|20; onPaymentChoice: (c: "pay_later" | "pay_now") => void; onEmail: (v: string) => void; onTip: (p: 0|10|15|20) => void; onChange: (id: string, q: number) => void; onClose: () => void; onPlace: () => void }) {
   const dialogRef = useRef<HTMLElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const descriptionId = useId();
@@ -793,13 +792,10 @@ function BasketSheet({ returnFocusRef, lines, cart, notes, estimate, status, pay
         <>
           <div className="mb-4">
             <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-muted">Email for your receipt (optional)</label>
-            <input type="email" value={emailReceipt} onChange={(e) => onEmail(e.target.value)} placeholder="you@email.com" className="w-full rounded-theme border border-line bg-bg px-3 py-2 text-sm" />
+            <input type="email" value={emailReceipt} onChange={(e) => onEmail(e.target.value)} placeholder="you@email.com" aria-describedby="receipt-privacy" className="w-full rounded-theme border border-line bg-bg px-3 py-2 text-sm" />
+            <p id="receipt-privacy" className="mt-1 text-xs text-muted">Used once to send this receipt, then not kept. Your order is saved for the restaurant. <a href="/privacy#guests" target="_blank" rel="noopener" className="underline">Privacy notice</a></p>
             <p className="mt-1 text-xs text-muted">Used only to send this receipt, not stored with your order. <a href="/privacy" target="_blank" rel="noopener" className="underline">Privacy</a></p>
           </div>
-          <label className="mb-4 flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={weeklySpecials} onChange={(e) => onWeekly(e.target.checked)} className="size-4 accent-accent" />
-            Email me the weekly specials
-          </label>
           {totalLine}
           {status.kind === "error" && <p role="alert" className="mb-4 rounded-theme border-2 border-accent p-3 text-sm font-bold">{status.message}</p>}
           <div className="flex gap-2">
