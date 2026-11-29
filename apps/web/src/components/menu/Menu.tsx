@@ -794,7 +794,6 @@ function BasketSheet({ returnFocusRef, lines, cart, notes, estimate, status, pay
             <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-muted">Email for your receipt (optional)</label>
             <input type="email" value={emailReceipt} onChange={(e) => onEmail(e.target.value)} placeholder="you@email.com" aria-describedby="receipt-privacy" className="w-full rounded-theme border border-line bg-bg px-3 py-2 text-sm" />
             <p id="receipt-privacy" className="mt-1 text-xs text-muted">Used once to send this receipt, then not kept. Your order is saved for the restaurant. <a href="/privacy#guests" target="_blank" rel="noopener" className="underline">Privacy notice</a></p>
-            <p className="mt-1 text-xs text-muted">Used only to send this receipt, not stored with your order. <a href="/privacy" target="_blank" rel="noopener" className="underline">Privacy</a></p>
           </div>
           {totalLine}
           {status.kind === "error" && <p role="alert" className="mb-4 rounded-theme border-2 border-accent p-3 text-sm font-bold">{status.message}</p>}
